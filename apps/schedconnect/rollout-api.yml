@@ -30,6 +30,8 @@ spec:
       app: schedconnect-api
   template:
     metadata:
+      annotations:
+        rollout.trigger: canary-test-1
       labels:
         app: schedconnect-api
     spec:
