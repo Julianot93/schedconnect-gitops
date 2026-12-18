@@ -7,8 +7,10 @@ spec:
   metrics:
     - name: cluster-targets-up
       interval: 30s
+      count: 2
       successCondition: result[0] >= 0.95
-      failureLimit: 2
+      failureLimit: 1
+      consecutiveErrorLimit: 2
       provider:
         prometheus:
           address: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
