@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: schedconnect-front
+  namespace: default
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: schedconnect-front
+  template:
+    metadata:
+      labels:
+        app: schedconnect-front
+    spec:
+      containers:
+        - name: schedconnect-front
+          image: juliannot3691/schedconnect-front:latest
+          ports:
+            - containerPort: 80
+              protocol: TCP
+  strategy:
+    canary:
+      steps:
+        - setWeight: 50
+        - pause: { duration: 20s }
+        - analysis:
+            templates:
+              - templateName: schedconnect-health-analysis

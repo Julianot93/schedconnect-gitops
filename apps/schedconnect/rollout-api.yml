@@ -1,0 +1,59 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: schedconnect-health-analysis
+  namespace: default
+spec:
+  metrics:
+    - name: cluster-targets-up
+      interval: 30s
+      successCondition: result[0] >= 0.95
+      failureLimit: 2
+      provider:
+        prometheus:
+          address: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
+          query: |
+            avg(up{kubernetes_namespace="default"})
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: schedconnect-api
+  namespace: default
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: schedconnect-api
+  template:
+    metadata:
+      labels:
+        app: schedconnect-api
+    spec:
+      containers:
+        - name: schedconnect-api
+          image: juliannot3691/schedconnect-api:latest
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+          env:
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secrets-k8s
+                  key: db-connection
+            - name: Cors__Origins
+              value: "http://app.local"
+            - name: Jwt__Issuer
+              value: "http://app.local"
+            - name: Jwt__Audience
+              value: "http://app.local"
+  strategy:
+    canary:
+      steps:
+        - setWeight: 50
+        - pause: { duration: 20s }
+        - analysis:
+            templates:
+              - templateName: schedconnect-health-analysis
