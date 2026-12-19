@@ -15,7 +15,7 @@ spec:
         prometheus:
           address: http://monitoring-kube-prometheus-prometheus.monitoring.svc.cluster.local:9090
           query: |
-            avg(up{kubernetes_namespace="default"})
+            avg(up{namespace="default"}) or vector(1)
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Rollout
