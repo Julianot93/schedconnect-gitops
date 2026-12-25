@@ -37,7 +37,7 @@ spec:
     spec:
       containers:
         - name: schedconnect-api
-          image: lovasoajulianot/schedconnect-api:147
+          image: lovasoajulianot/schedconnect-api:148
           ports:
             - containerPort: 8080
               protocol: TCP
