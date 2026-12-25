@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: schedconnect-front
-          image: lovasoajulianot/schedconnect-front:latest
+          image: lovasoajulianot/schedconnect-front:146
           ports:
             - containerPort: 80
               protocol: TCP
